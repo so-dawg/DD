@@ -3,7 +3,7 @@ const jwt = require("../utils/jwt");
 
 // Reads "Authorization: Bearer <token>", verifies it, attaches req.user.
 // Call before requireRole() — it populates req.user with { id, role }.
-function authenticate(req, _res, next) {
+async function authenticate(req, _res, next) {
   const header = req.headers.authorization || "";
   const [scheme, token] = header.split(" ");
 
@@ -11,12 +11,22 @@ function authenticate(req, _res, next) {
     throw ApiError.unauthenticated();
   }
 
+  let payload;
   try {
-    const payload = jwt.verify(token);
-    req.user = { id: payload.sub, role: payload.role };
+    payload = jwt.verify(token);
   } catch {
     throw ApiError.unauthenticated("Invalid or expired token.");
   }
+
+  // Reject tokens for deleted accounts; use the current role from the DB.
+  const { User } = require("../models");
+  const user = await User.findOne({
+    where: { id: payload.sub, deleted_at: null },
+    attributes: ["id", "role"],
+  });
+  if (!user) throw ApiError.unauthenticated("Account no longer exists.");
+
+  req.user = { id: user.id, role: user.role };
   next();
 }
 

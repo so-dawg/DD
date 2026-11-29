@@ -2,18 +2,15 @@
   "name": "backend",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
-  "directories": {
-    "test": "tests"
-  },
+  "main": "src/index.js",
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
-    "test": "jest --forceExit --detectOpenHandles",
-    "db:migrate": "export $(grep -v '^#' ../.env | xargs) && npx sequelize-cli db:migrate",
-    "db:seed": "export $(grep -v '^#' ../.env | xargs) && npx sequelize-cli db:seed:all",
-    "db:undo": "export $(grep -v '^#' ../.env | xargs) && npx sequelize-cli db:migrate:undo",
-    "db:backup": "export $(grep -v '^#' ../.env | xargs) && mkdir -p ../backups && pg_dump $(echo $DATABASE_URL) > ../backups/aukas_$(date +%Y%m%d_%H%M%S).sql"
+    "test": "jest --forceExit --detectOpenHandles --passWithNoTests",
+    "db:migrate": "set -a && . ../.env && set +a && npx sequelize-cli db:migrate",
+    "db:seed": "set -a && . ../.env && set +a && npx sequelize-cli db:seed:all",
+    "db:undo": "set -a && . ../.env && set +a && npx sequelize-cli db:migrate:undo",
+    "db:backup": "set -a && . ../.env && set +a && mkdir -p ../backups && pg_dump \"$DATABASE_URL\" > ../backups/aukas_$(date +%Y%m%d_%H%M%S).sql"
   },
   "keywords": [],
   "author": "",

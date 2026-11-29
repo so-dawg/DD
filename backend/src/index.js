@@ -6,8 +6,6 @@ if (process.env.NODE_ENV !== "production") {
   require("dotenv").config({ path: rootEnvPath });
 }
 
-const { Op } = require("sequelize");
-const { Opportunity } = require("./models");
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
@@ -32,25 +30,6 @@ const swaggerDocument = yamljs.load(
   path.resolve(__dirname, "..", "..", "docs", "api", "openapi.yaml"),
 );
 
-setInterval(
-  async () => {
-    try {
-    await Opportunity.update(
-      { status: "expired" },
-      {
-        where: {
-          status: "approved",
-          deadline: { [Op.lt]: new Date().toISOString().split("T")[0] },
-          deleted_at: null,
-        },
-      },
-    );} catch (err) {
-      console.error("Expiry job failed:", err);
-    }
-  },
-  60 * 60 * 1000,
-);
-
 const app = express();
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -65,7 +44,17 @@ const apiLimiter = rateLimit({
 const PORT = process.env.PORT || 3000;
 
 app.use(helmet());
-app.use(cors({ origin: process.env.CORS_ORIGIN || "*" }));
+if (process.env.NODE_ENV === "production" && !process.env.CORS_ORIGIN) {
+  console.warn("CORS_ORIGIN is not set; cross-origin requests will be blocked.");
+}
+app.set("trust proxy", 1);
+app.use(
+  cors({
+    origin:
+      process.env.CORS_ORIGIN ||
+      (process.env.NODE_ENV === "production" ? false : "*"),
+  }),
+);
 app.use(morgan("short"));
 app.use(express.json());
 
@@ -76,7 +65,8 @@ app.use((req, _res, next) => {
 
 app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
-app.use("/api/auth", authLimiter);
+// Strict limit only on credential endpoints (not /auth/me).
+app.use(["/api/auth/login", "/api/auth/register"], authLimiter);
 app.use("/api", apiLimiter);
 
 app.use("/api", healthRouter);
@@ -92,10 +82,38 @@ app.use("/api", contactRouter);
 
 app.use(errorHandler);
 
+// Hourly expiry job — only in a long-running server (on Vercel, run
+// scripts/expire-opportunities.js from a cron instead).
+function startExpiryJob() {
+  const { Op } = require("sequelize");
+  const { Opportunity } = require("./models");
+  const timer = setInterval(
+    async () => {
+      try {
+        await Opportunity.update(
+          { status: "expired" },
+          {
+            where: {
+              status: "approved",
+              deadline: { [Op.lt]: sequelize.literal("CURRENT_DATE") },
+              deleted_at: null,
+            },
+          },
+        );
+      } catch (err) {
+        console.error("Expiry job failed:", err);
+      }
+    },
+    60 * 60 * 1000,
+  );
+  timer.unref();
+}
+
 if (!process.env.VERCEL) {
   sequelize
     .sync()
     .then(() => {
+      startExpiryJob();
       app.listen(PORT, () => {
         console.log(`Server running on port ${PORT}`);
       });

@@ -2,6 +2,9 @@ const jwt = require("jsonwebtoken");
 
 // Read from .env — never hardcode secrets in code
 const SECRET = process.env.JWT_SECRET;
+if (!SECRET || SECRET === "replace_me_before_deploy") {
+  throw new Error("JWT_SECRET must be set to a strong, non-placeholder value");
+}
 // Token expires in 14 days — user has to log in again after that
 const EXPIRE_IN = process.env.JWT_EXPIRES_IN || "14d";
 
