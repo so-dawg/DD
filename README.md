@@ -19,35 +19,41 @@ A web platform where students discover **internships, jobs, scholarships, volunt
 
 ```
 .
-├── backend/        Node + Express 5 API
+.
+├── backend/                    # Node.js + Express 5 API
 │   ├── src/
-│   │   ├── index.js             server entry (helmet · cors · morgan · express.json)
-│   │   ├── api/client.js        Axios client — baseURL /api, auto-attaches JWT
-│   │   ├── config/config.json       PostgreSQL connection config
-│   │   ├── db/index.js          Sequelize instance — DATABASE_URL
-│   │   ├── migrations/              versioned schema migrations
-│   │   ├── routes/              health, auth, opportunities, bookmarks, orgs, admin, etc.
-│   │   ├── controllers/         route handlers (validation, business logic)
-│   │   ├── models/              data-access layer (raw SQL via Sequelize)
-│   │   ├── seeders/                 sample data seeders
-│   │   ├── middleware/          auth JWT, error handler
-│   │   └── utils/               JWT helpers, password hashing, pagination, regex patterns
-│   ├── scripts/                 standalone utilities (e.g. expire-opportunities)
-│   └── tests/
-├── frontend/       React 19 + Vite SPA
+│   │   ├── index.js            # Server entry point
+│   │   ├── api/
+│   │   │   └── client.js       # Axios API client
+│   │   ├── config/             # Database configuration
+│   │   ├── db/                 # Sequelize database connection
+│   │   ├── migrations/         # Database migrations
+│   │   ├── routes/             # API routes
+│   │   ├── controllers/        # Request handlers and business logic
+│   │   ├── models/             # Database models and queries
+│   │   ├── seeders/            # Sample database records
+│   │   ├── middleware/         # Authentication and error handling
+│   │   └── utils/              # Shared utility functions
+│   ├── scripts/                # Backend utility scripts
+│   └── tests/                  # Backend tests
+│
+├── frontend/                   # React 19 + Vite application
 │   └── src/
-│       ├── context/AuthContext   Login, register, logout state
-│       ├── pages/               Home, Opportunities, OpportunityDetail, Login, Signup, etc.
-│       └── components/          Navbar, Footer, Hero, cards
-├── db/             Sequelize CLI scaffold
-│   ├── schema.sql               reference SQL schema (source of truth)
-│   └── seed.sql                 reference SQL seed data
-├── docs/           proposal, ADRs, data model, research, workflow plan
-├── .sequelizerc    Sequelize CLI config paths
-├── .env.example    copy to .env and fill in
-├── AGENTS.md       project context for AI coding agents
-├── README.md       you are here
+│       ├── context/            # Authentication context
+│       ├── pages/              # Application pages
+│       └── components/         # Reusable UI components
+│
+├── db/                         # Database reference files
+│   ├── schema.sql              # Database schema
+│   └── seed.sql                # Initial seed data
+│
+├── docs/                       # Project documentation
+│
+├── .env.example                # Environment variable template
+├── .gitignore
+├── README.md                   # Project documentation
 └── LICENSE
+
 ```
 
 ## Getting started
@@ -62,7 +68,7 @@ A web platform where students discover **internships, jobs, scholarships, volunt
 
 ```bash
 git clone https://github.com/so-dawg/Aukas.git
-cd Aukas
+cd DD
 cp .env.example .env   # then edit values
 ```
 
@@ -98,12 +104,13 @@ sudo -u postgres createdb opportunities_hub -O opportunities
 ```
 ## Team
 
-| Member | Role                     |
-| ------ | ------------------------ |
-| M1     | Backend & Fullstack      |
-| M2     | Frontend & UX            |
-| M3     | Database                 |
-
+| Member             | Role                     |
+| ------             |--------------------------|
+| Keav sokhamuny     | Backend                  |
+| Chheng songheng    | Frontend & UX            |
+| Kun pisal          | Database                 |
+| Mey chansopheaktra | docs                     | 
+| Nutt sotheatireach | set up                   |
 ## Course coverage
 
 Backend Development · Database Administration · Software Engineering · Automata · Human-Computer Interaction · Research Methodology
