@@ -1,4 +1,4 @@
-# Aukas — All Opportunities In One
+# DD — All Opportunities In One
 
 A web platform where students discover **internships, jobs, scholarships, volunteer work, and competitions** in one place.
 
